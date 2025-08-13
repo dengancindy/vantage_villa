@@ -34,8 +34,13 @@ class Penyewa extends CI_Controller {
 		
 		
 		$this->load->model('Madmin');
-    	$this->Madmin->kurangiStokCottage($this->input->post('idCottage'));
+    	// $this->Madmin->kurangiStokCottage($this->input->post('idCottage'));
 		$nik = $this->Madmin->simpan_penyewa($data);
+
+		// Remove the item from the cart
+		$cart_item_id = $this->input->post('idCottage');
+		$this->cart->remove($cart_item_id);
+	
 		redirect('penyewa/detail_penyewa/'.$nik);
 	}
 
@@ -66,7 +71,12 @@ class Penyewa extends CI_Controller {
 	}
 
 	public function simpan_pembayaran($id_transaksi){
-		 // Proses data yang dikirimkan oleh formulir
+		 // Proses data yang dikirimkan oleh formulir EMail
+		 $email = $this->input->post('email');
+		 $idPenyewa = $this->input->post('id_penyewa');
+		 $nama = $this->input->post('namaPenyewa');
+		 $checkin = $this->input->post('tglCheckin');
+		 $checkout = $this->input->post('tglCheckout');
         $metode = $this->input->post('metode');
         $id_pembayaran = $this->input->post('id_pembayaran');
 		$status = 2;
@@ -82,6 +92,11 @@ class Penyewa extends CI_Controller {
             $data = array(
 				'id_transaksi' => $id_transaksi,
                 'metode' => $metode,
+				'email' => $email,
+				'id_penyewa' => $idPenyewa,
+				'namaPenyewa' => $nama,
+				'tglCheckin' => $checkin,
+				'tglCheckout' => $checkout, 
                 'id_pembayaran' => $id_pembayaran,
                 'bukti_pembayaran' => $this->upload->data('file_name'),
 				'status' => $status
@@ -90,11 +105,98 @@ class Penyewa extends CI_Controller {
             // Simpan data ke database
             $insert_id = $this->Madmin->simpan_bukti($data);
 
-            // Lakukan sesuatu setelah data disimpan, seperti menampilkan pesan sukses
-            echo "Data berhasil disimpan dengan ID: " . $insert_id;
+			 // Send email
+
+			//  configurasi email
+			$config = array(
+				'protocol' => 'smtp',
+				'smtp_host' => 'smtp.googlemail.com',
+				'smtp_user' => 'vantagevilla0@gmail.com',
+				'smtp_port' => 465,
+				'smtp_pass' => 'myeajlcnjqggvjho',
+				'mailtype'  => 'text',
+				'charset'   => 'utf-8',
+				'smtp_crypto' => 'ssl', // Add this line
+    			'newline' => "\r\n" // Add this line
+			);
+
+			// email
+			// Create the email message content with the form data
+			$message = "Nama: vantagevilla\n";
+			$message .= "ID Penyewa: $idPenyewa\n";
+			$message .= "CheckIn: $checkin\n";
+			$message .= "CheckOut: $checkout\n";
+			$message .= "Metode: $metode\n";
+			$message .= "ID Pembayaran: $id_pembayaran\n";
+
+			// $this->load->library('email');
+			
+			$this->email->initialize($config);
+
+
+			$this->email->from($email, $nama);
+			$this->email->to($email);
+			$this->email->subject('New Payment Submission');
+			$this->email->message($message);
+
+			 $this->email->send();
+
+            $this->load->view('selesai', $data);
+
+			 if ($status == 2) {
+            // Update jumlah kamar di tbl_cottage
+            $transaksi = $this->Madmin->getTransaksiById($id_transaksi); 
+
+            $this->Madmin->kurangiJumlahKamar($transaksi['namaCottage']);
+        }
         } else {
             // Jika upload gagal, tampilkan pesan error
             echo $this->upload->display_errors();
         }
 	}
+
+
+// 	public function payment_api()
+// 	{
+// 		/*Install Midtrans PHP Library (https://github.com/Midtrans/midtrans-php)
+// composer require midtrans/midtrans-php
+                              
+// Alternatively, if you are not using **Composer**, you can download midtrans-php library 
+// (https://github.com/Midtrans/midtrans-php/archive/master.zip), and then require 
+// the file manually.   */
+
+// require_once dirname(__FILE__) . '/midtrans-php-master/Midtrans.php'; 
+
+// //SAMPLE REQUEST START HERE
+
+// // Set your Merchant Server Key
+// \Midtrans\Config::$serverKey = 'SB-Mid-server-KwwcxJYuuNcoSM4saA5Wg2O7';
+// // Set to Development/Sandbox Environment (default). Set to true for Production Environment (accept real transaction).
+// \Midtrans\Config::$isProduction = false;
+// // Set sanitization on (default)
+// \Midtrans\Config::$isSanitized = true;
+// // Set 3DS transaction for credit card to true
+// \Midtrans\Config::$is3ds = true;
+
+
+//  // Load model Penyewa_model
+//     $this->load->model('Madmin');
+
+//     // Dapatkan data penyewa terakhir dari database
+//     $last_penyewa = $this->Madmin->get_last_penyewa();
+
+// $params = array(
+//     'transaction_details' => array(
+//         'order_id' => rand(),
+//         'gross_amount' => 10000,
+//     ),
+//     'customer_details' => array(
+//         'first_name' => 'budi',
+//         'email' => 'budi.pra@example.com',
+//         'phone' => '08111222333',
+//     ),
+// );
+
+// $snapToken = \Midtrans\Snap::getSnapToken($params);
+// 	}
 }

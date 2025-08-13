@@ -46,7 +46,7 @@
 	          <li class="nav-item"><a href="<?php echo site_url('home/aboutus'); ?>" class="nav-link">About</a></li>
 	          <li class="nav-item"><a href="<?php echo site_url('home/destination'); ?>" class="nav-link">Destination</a></li>
 	          <li class="nav-item"><a href="<?php echo site_url('home/contact'); ?>" class="nav-link">Contact</a></li>
-            <li class="nav-item"><a href="<?php echo site_url('Adminpanel/index'); ?>" class="nav-link">Login</a></li>
+              <li class="nav-item"><a href="<?php echo site_url('Adminpanel/index'); ?>" class="nav-link">Login</a></li>
 	        </ul>
 	      </div>
 	    </div>

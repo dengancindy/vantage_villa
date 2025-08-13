@@ -12,7 +12,9 @@ class Laporan extends CI_Controller {
 		$data =  array(
 			'judul' => 'Laporan',
 			'page' => 'laporan/tampil',
-			'lap' => $this->Madmin->all_datatransaksi(),
+			// 'lap' => $this->Madmin->all_datatransaksi(),
+			// 'lap' => $this->Madmin->laporanDetTrans()
+			'lap' => $this->Madmin->laporan()
 		);
         $this->load->view('admin/layout/sidebar');
 		$this->load->view('admin/layout/header');

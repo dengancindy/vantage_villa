@@ -20,7 +20,7 @@ class Adminpanel extends CI_Controller {
 					'status' => 'login'
 				);
 				$this->session->set_userdata($data_session);
-				redirect('adminpanel/dashboard');
+				redirect('cottage');
 			} else 
 				echo "<script>alert('Password yang Anda Inputkan Salah. Silahkan Coba Lagi!');</script>";
 		} else

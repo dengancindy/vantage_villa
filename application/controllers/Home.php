@@ -13,11 +13,13 @@ class Home extends CI_Controller {
 			'judul' => 'Cottage',
 			'page' => 'home',
 			'cottage' => $this->Madmin->all_datacottage(),
+			// 'sewa' => $this->Madmin->get_last_penyewa()
 		);
         $this->load->view('templates/header');
         $this->load->view('home', $data);
         $this->load->view('templates/footer');
     }
+	
     public function detail_cottage($idCottage){
         $data =  array(
 			'judul' => 'Cottage',
@@ -61,4 +63,38 @@ class Home extends CI_Controller {
         $this->load->view('contact');
         $this->load->view('templates/footer');
     }
+
+	// add to cart
+	 public function add()
+    {
+        $data = array(
+            'id'      => $this->input->post('idCottage'),
+            'qty'     => $this->input->post('qty'),	
+            'price'   => $this->input->post('harga'),
+            'name'    => $this->input->post('namaCottage'),
+        );
+        $this->cart->insert($data);
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+	// rincian keranjang
+	public function keranjang()
+	{
+		 $data =  array(
+			'cottage' => $this->Madmin->all_datacottage(),
+		);
+		// $this->load->view('templates/header');
+        $this->load->view('rincianCart', $data);
+        // $this->load->view('templates/footer');
+	}
+
+	public function tes()
+	{
+		$this->load->view('tes');
+	}
+	public function placeOrder()
+	{
+		$this->load->view('tes');
+	}
 }
